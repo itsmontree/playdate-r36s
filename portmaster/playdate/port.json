@@ -1,0 +1,20 @@
+{
+  "version": 4,
+  "name": "playdate.zip",
+  "items": [
+    "Playdate.sh",
+    "playdate/"
+  ],
+  "items_opt": [],
+  "attr": {
+    "title": "Playdate (CrankLab)",
+    "porter": ["CrankLab R36S Port"],
+    "desc": "Playdate Lua game emulator (CrankLab Libretro core) for R36S with Left Analog Stick mapped to the Playdate crank.",
+    "inst": "Put Playdate Lua games (.pdx.zip, .zip, .pdz, .pdxl) in ports/playdate/games/, /roms/playdate/, or /roms2/playdate/.",
+    "genres": ["other"],
+    "rtr": true,
+    "runtime": [],
+    "arch": ["aarch64"],
+    "min_glibc": "2.17"
+  }
+}

@@ -1,0 +1,12 @@
+GNU GENERAL PUBLIC LICENSE
+Version 2, June 1991
+
+This project is distributed under the terms of the GNU General Public License v2.0
+(GPLv2), matching the CrankLab Libretro core license.
+
+Upstream Attributions & Licenses:
+- CrankLab (playdate-emu): https://github.com/dodola/playdate-emu
+- PDGames (launcher.pdx): by SamSpudd
+- Lua: MIT License (Copyright (C) 1994-2024 Lua.org, PUC-Rio)
+- SDL2 & SDL2_mixer: zlib License
+- zlib: zlib License
