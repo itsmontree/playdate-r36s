@@ -1,98 +1,97 @@
 # Playdate for R36S (CrankLab PortMaster)
 
-Port trình giả lập **Playdate** (nền tảng Lua runtime mã nguồn mở **CrankLab**) lên máy chơi game cầm tay **R36S** (chip RK3326 AArch64, chạy ArkOS / dArkOSen / PortMaster).
+A **Playdate** emulator port (powered by the open-source **CrankLab** Lua runtime) for the **R36S** handheld (RK3326 AArch64, ArkOS / dArkOSen / PortMaster).
 
-> **Tải bản cài đặt sẵn cho R36S:** Xem mục **[Releases](https://github.com/itsmontree/playdate-r36s/releases/latest)** để tải `playdate.zip` và cài tự động qua **PortMaster `autoinstall`**.
-
----
-
-## Nguồn gốc & Ghi công (Credits & Upstream Origins)
-
-Dự án này được port và tùy biến từ các mã nguồn mở sau:
-
-- **CrankLab (`dodola/playdate-emu`)**: https://github.com/dodola/playdate-emu — nhân giả lập Playdate Lua runtime và Libretro core (`cranklab_libretro`) gốc.
-- **PDGames (`SamSpudd`)**: Giao diện trình duyệt & tải game Playdate miễn phí từ itch.io (`launcher.pdx` / `pdgamez.com`).
-- **Playdate SDK / Panic**: https://play.date/dev/ — Hệ máy Playdate gốc của Panic. *(Lưu ý: Playdate Simulator chính thức của Panic là phần mềm đóng nguồn chỉ hỗ trợ x86_64, nên bản port trên R36S sử dụng CrankLab Lua runtime. Các game viết bằng Lua `.pdx` chạy tốt; các game C/ARM có `pdex.bin` không được hỗ trợ trong bản Lua-only này.)*
-- **PortMaster**: https://portmaster.games/ — Hệ thống đóng gói và cài đặt tự động (`autoinstall`) cho máy cầm tay Linux.
+> **Download ready-to-install package for R36S:** Grab `playdate.zip` from **[Releases](https://github.com/itsmontree/playdate-r36s/releases/latest)** and install via **PortMaster `autoinstall`**.
 
 ---
 
-## Tính năng chính trên R36S (Features)
+## Credits & Upstream Origins
 
-- **Left Analog Joystick làm tay quay (Crank)**: Xoay 360° trực tiếp bằng cần analog trái (`left_stick`, có thể đổi trong Core Options sang `right_stick` hoặc `disabled`), kèm `L1/R1` để quay tinh chỉnh và `L3` để gập/mở crank.
-- **Màn hình khởi động 2×2 Grid Library mượt 60 FPS**: Khi mở Port, giả lập vào thẳng danh sách game đã cài với thumbnail `.pdi`, cuộn mượt theo hàng, hỗ trợ đọc game từ thư mục `.pdx` và file nén `.pdx.zip`/`.zip`.
-- **Tích hợp kho game PDGames (itch.io Store)**: Nhấn **`Y`** để mở PDGames, duyệt và tải trực tiếp các game Playdate miễn phí qua Wi-Fi (đã chỉnh sửa để luôn mở ở danh sách game chính thay vì tự nhảy vào game vừa tải gần nhất).
-- **Viền máy Playdate Panic Yellow (Bezel) tách biệt hoàn toàn**: Chỉ áp dụng overlay và cấu hình RetroArch riêng cho Playdate thông qua `/tmp/cranklab_ra.cfg` với `config_save_on_exit = "false"`, **không làm thay đổi cài đặt chung** của các hệ máy khác trên R36S.
-- **Menu `Start` tiện lợi**: Gồm `Resume`, `Playdate Home` (quay về thư viện 2×2 Grid), và `Quit Playdate`.
-- **Tối ưu hiệu năng cho RK3326 (Cortex-A35)**:
-  - Biên dịch với `-O3 -mcpu=cortex_a35 -fno-math-errno` (GLIBC 2.17).
-  - Truyền khung hình 1-bit `12 KB` giữa runtime và Libretro thay vì copy buffer RGB đầy đủ.
-  - Sửa và tối ưu `setStencilImage`, `setStencilPattern`, `fillPolygon`/`drawPolygon`, `XOR/NXOR`, `fill_rect`, `pd_draw_bitmap_*`, đồng bộ âm thanh `SDL_mixer` và khóa xung CPU/GPU `performance` an toàn trong phiên chơi (tự khôi phục khi thoát).
+This port is built upon and customized from the following open-source projects:
+
+- **CrankLab (`dodola/playdate-emu`)**: https://github.com/dodola/playdate-emu — upstream Playdate Lua runtime and Libretro core (`cranklab_libretro`).
+- **PDGames (`SamSpudd`)**: Bundled `launcher.pdx` catalog browser and free itch.io Playdate game directory (`pdgamez.com`).
+- **Playdate SDK / Panic**: https://play.date/dev/ — Original Playdate handheld platform by Panic. *(Note: Panic's official Playdate Simulator is closed-source and x86_64-only, so this R36S port uses CrankLab's open-source Lua runtime. Lua-based `.pdx` games are supported; C/ARM `pdex.bin` native binaries are not supported in this Lua-only build.)*
+- **PortMaster**: https://portmaster.games/ — Handheld packaging and `autoinstall` deployment framework.
 
 ---
 
-## Hướng dẫn cài đặt (PortMaster `autoinstall` — Khuyên dùng)
+## Features (R36S Port)
 
-### Cách 1: Cài tự động qua `autoinstall` (Không cần chỉnh tay)
-1. Tải file **`playdate.zip`** từ trang **[Releases](https://github.com/itsmontree/playdate-r36s/releases/latest)**.
-2. Cắm thẻ nhớ R36S vào máy tính, chép `playdate.zip` vào thư mục **`autoinstall`** của PortMaster:
-   - Trên ArkOS / dArkOSen (thường nằm trên phân vùng `EASYROMS` hoặc `roms`):
-     - `ports/PortMaster/autoinstall/playdate.zip` (hoặc `roms/ports/PortMaster/autoinstall/playdate.zip`)
-3. Lắp thẻ nhớ lại vào R36S, bật máy và mở **PortMaster**.
-4. PortMaster sẽ tự động phát hiện `playdate.zip` và giải nén cài đặt **Playdate** vào mục **Ports**.
-5. Thoát PortMaster, vào mục **Ports -> Playdate** để khởi chạy.
+- **Left Analog Stick as Crank**: 360° direct analog crank control (`left_stick` by default; configurable in Core Options to `right_stick` or `disabled`), plus `L1`/`R1` for fine rotation and `L3` to dock/undock the crank.
+- **60 FPS 2×2 Grid Library Home Screen**: Boots directly into an installed-games 2×2 grid selector with `.pdi` thumbnails, smooth row scrolling, and support for both `.pdx` directories and `.pdx.zip`/`.zip` archives.
+- **Built-in PDGames (itch.io Store)**: Press **`Y`** to open PDGames, browse the catalog, and download free Playdate games over Wi-Fi (patched to always open on the main game list instead of auto-jumping into the last downloaded game page).
+- **Isolated Playdate Panic Yellow Bezel**: Applies the custom Playdate overlay and RetroArch settings exclusively via `/tmp/cranklab_ra.cfg` with `config_save_on_exit = "false"`, **leaving your global RetroArch configuration untouched** for all other systems.
+- **System Menu (`Start`)**: Includes `Resume`, `Playdate Home` (returns to the 2×2 Grid Library), and `Quit Playdate`.
+- **RK3326 (Cortex-A35) Performance Optimizations**:
+  - Compiled with `-O3 -mcpu=cortex_a35 -fno-math-errno` targeting GLIBC 2.17.
+  - 12 KB 1-bit frame transfer (`crank_copy_frame_1bit`) between the runtime and Libretro instead of full RGB buffer copies.
+  - Optimized `setStencilImage`, `setStencilPattern`, `fillPolygon`/`drawPolygon`, `XOR`/`NXOR`, `fill_rect`, `pd_draw_bitmap_*`, `SDL_mixer` audio sync, and safe temporary `performance` CPU/GPU governor scaling (restored on exit).
 
-### Cách 2: Chép thủ công vào thư mục `ports`
-Nếu bạn muốn giải nén thủ công:
-1. Giải nén `playdate.zip` vào thư mục `ports/` trên thẻ nhớ sao cho cấu trúc đúng là:
+---
+
+## Installation (PortMaster `autoinstall` — Recommended)
+
+### Option 1: Automatic Install via `autoinstall`
+1. Download **`playdate.zip`** from **[Releases](https://github.com/itsmontree/playdate-r36s/releases/latest)**.
+2. Insert your R36S SD card into your computer and copy `playdate.zip` to the PortMaster **`autoinstall`** folder:
+   - On ArkOS / dArkOSen (usually on the `EASYROMS` or `roms` partition):
+     - `ports/PortMaster/autoinstall/playdate.zip` (or `roms/ports/PortMaster/autoinstall/playdate.zip`)
+3. Put the SD card back into your R36S, power on, and open **PortMaster**.
+4. PortMaster will automatically extract and install **Playdate** into **Ports**.
+5. Exit PortMaster and launch **Ports -> Playdate**.
+
+### Option 2: Manual Install
+1. Extract `playdate.zip` into your `ports/` directory so the layout is:
    - `ports/Playdate.sh`
    - `ports/playdate/cranklab_libretro.so`
    - `ports/playdate/...`
-2. Đảm bảo `Playdate.sh` và `playdate/cranklab_libretro.so` giữ quyền thực thi (`chmod +x` trên Linux).
+2. Ensure `Playdate.sh` and `playdate/cranklab_libretro.so` have executable permissions (`chmod +x` on Linux).
 
-### Cách thêm game Playdate
-- **Tải trực tiếp trên R36S**: Kết nối Wi-Fi, mở Playdate, bấm nút **`Y`** để vào **PDGames (itch.io Store)**, chọn game và tải về. Game sẽ tự xuất hiện trong Thư viện 2×2 Grid.
-- **Chép thủ công qua thẻ nhớ**: Chép file `.pdx.zip` (hoặc thư mục `.pdx`) vào thư mục:
+### Adding Playdate Games
+- **Download directly on R36S**: Connect to Wi-Fi, launch Playdate, press **`Y`** to open **PDGames (itch.io Store)**, and download free games. They will appear automatically in the 2×2 Grid Library.
+- **Copy manually via SD card**: Place `.pdx.zip` files (or `.pdx` folders) into:
   ```
   ports/playdate/games/
   ```
 
 ---
 
-## Điều khiển (Controls)
+## Controls
 
-| Nút trên R36S | Chức năng trên Playdate |
+| R36S Button | Playdate Action |
 | :--- | :--- |
 | **D-Pad** | D-Pad |
-| **A / B** | Nút A / Nút B |
-| **Left Analog Stick** | Xoay tay quay **Crank** 360° |
-| **L1 / R1** | Quay Crank ngược / xuôi chiều kim đồng hồ (tinh chỉnh) |
-| **L3 (Nhấn cần trái)** | Gập / Mở Crank (Dock / Undock) |
-| **Y** | Chuyển nhanh giữa Thư viện Home và **PDGames (itch.io Store)** |
-| **Start** | Mở Playdate System Menu (`Resume`, `Playdate Home`, `Quit Playdate`) |
-| **Select + Start** | Thoát nhanh RetroArch |
+| **A / B** | A / B Buttons |
+| **Left Analog Stick** | Rotate **Crank** (360°) |
+| **L1 / R1** | Rotate Crank CCW / CW (fine adjustment) |
+| **L3 (Left Stick Click)** | Dock / Undock Crank |
+| **Y** | Toggle between Home Library and **PDGames (itch.io Store)** |
+| **Start** | Open Playdate System Menu (`Resume`, `Playdate Home`, `Quit Playdate`) |
+| **Select + Start** | Quit RetroArch |
 
 ---
 
-## Cấu trúc mã nguồn (Repository Structure)
+## Repository Structure
 
-- `libretro/` — Mã nguồn Libretro core (`cranklab_libretro.c`, `cranklab_home.c`, `cranklab_http.c`, `cranklab_pdgames.c`, `cranklab_menu.c`, `pd_launcher_script_r36s.inc`), `CMakeLists.txt` và `build.sh`.
+- `libretro/` — Libretro core source (`cranklab_libretro.c`, `cranklab_home.c`, `cranklab_http.c`, `cranklab_pdgames.c`, `cranklab_menu.c`, `pd_launcher_script_r36s.inc`), `CMakeLists.txt`, and `build.sh`.
 - `runtime/` — Playdate Lua runtime (`pd_graphics.c`, `pd_sound.c`, `pd_main.c`, `pd_host.c`, Lua, zlib, SDL2, SDL2_mixer).
-- `portmaster/` — Bộ file đóng gói PortMaster (`Playdate.sh`, `port.json`, `cranklab.cfg`, `cranklab_libretro.info`, `overlays/`, `launcher.pdx/`, `launcher-catalog.json`).
-- `scripts/` — Script hỗ trợ (`make_bezel.py`, `make_zip.py`, `gen_launcher_inc.py`).
+- `portmaster/` — PortMaster packaging files (`Playdate.sh`, `port.json`, `cranklab.cfg`, `cranklab_libretro.info`, `overlays/`, `launcher.pdx/`, `launcher-catalog.json`).
+- `scripts/` — Build & packaging helpers (`make_bezel.py`, `make_zip.py`, `gen_launcher_inc.py`).
 
 ---
 
-## Tự build từ mã nguồn (Build from Source)
+## Build from Source
 
-Yêu cầu trên Linux / WSL: `zig` (`0.13.0`), `cmake` (`>= 3.20`), `ninja`, `python3`.
+Requirements on Linux / WSL: `zig` (`0.13.0`), `cmake` (`>= 3.20`), `ninja`, `python3`.
 
 ```bash
-# 1. Cross-compile cranklab_libretro.so cho R36S (AArch64, GLIBC 2.17)
+# 1. Cross-compile cranklab_libretro.so for R36S (AArch64, GLIBC 2.17)
 ./libretro/build.sh aarch64
 
-# 2. Đóng gói lại file playdate.zip cho PortMaster autoinstall
+# 2. Package playdate.zip for PortMaster autoinstall
 python3 scripts/make_zip.py
 ```
 
-File kết quả sẽ nằm ở `libretro/dist/aarch64/cranklab_libretro.so` và `playdate.zip` ở thư mục gốc repo.
+The outputs will be generated at `libretro/dist/aarch64/cranklab_libretro.so` and `playdate.zip` in the repository root.
